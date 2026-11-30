@@ -40,8 +40,10 @@ extends:
       APPLY_MIGRATIONS: "1"
       VTJ_HEL_TIMEOUT: "10"
       # In-app VTJ mock, see vtj/testing/views.py
-      VTJ_HEL_ENDPOINT: "https://vtj-api.test.apigw-int.hel.fi/api/HenkilonTunnuskysely"
-      VTJ_TOKEN_URL: "https://auth.test.apigw.hel.fi/realms/api/protocol/openid-connect/token"
+      # VTJ_HEL_ENDPOINT: "https://vtj-api.test.apigw-int.hel.fi/api/HenkilonTunnuskysely"
+      # VTJ_TOKEN_URL: "https://auth.test.apigw.hel.fi/realms/api/protocol/openid-connect/token"
+      VTJ_MOCK_ENABLED: "1"
+      VTJ_HEL_ENDPOINT: "http://localhost:8080/vtj-mock/api/HenkilonTunnuskysely"
       # Django admin at /admin/: development and testing only
       ADMIN_ENABLED: "0"
       VETY_LOG_LEVEL: "DEBUG"
@@ -63,6 +65,8 @@ extends:
       HELSINKI_PROFILE_API_AUDIENCE: "profile-api-test"
       HELSINKI_PROFILE_API_TIMEOUT: "10"
       LOCIZE_PROJECT_ID: "8d851889-2950-437b-80e8-b4ef26317ff9"
+      VETY_API_URL: "https://testi.vaso.hel.fi/api"
+      VETY_API_TIMEOUT: "10"
     ## Staging definitions
     configMapStage: # pod environment variables
       DEBUG: "0"
@@ -81,6 +85,8 @@ extends:
 
       VTJ_MOCK_ENABLED: "1"
       VTJ_HEL_ENDPOINT: "http://localhost:8080/vtj-mock/api/HenkilonTunnuskysely"
+      # VTJ_HEL_ENDPOINT: "https://vtj-api.test.apigw-int.hel.fi/api/HenkilonTunnuskysely"
+      # VTJ_TOKEN_URL: "https://auth.test.apigw.hel.fi/realms/api/protocol/openid-connect/token"
 
       ALLOWED_HOSTS: "vety-esiope-back.stage-se.hel.ninja,localhost"
       CORS_ALLOWED_ORIGINS: "https://vety-esiope-front.stage-se.hel.ninja"
