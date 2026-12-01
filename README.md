@@ -276,6 +276,20 @@ Both return the number of deleted rows, e.g. `{"applications": 1, "dependants": 
 
 Never enable `TEST_DATA_API_ENABLED` in production.
 
+### Email in dev and test environments
+
+Without `EMAIL_HOST`, emails are printed to the console. With `EMAIL_HOST` set, they go out through SMTP. Test
+applications have made-up guardian addresses, so in cloud dev and test environments set `EMAIL_REDIRECT_TO` to a
+comma-separated list of team mailboxes. Every email then goes only to those addresses, through the real SMTP server.
+The original recipients are shown in the subject, e.g. `[huoltaja@example.com] Ilmoittautuminen esiopetukseen…`,
+and in the `X-Original-To` header.
+
+```
+EMAIL_REDIRECT_TO=vety-test@example.com
+```
+
+Never set `EMAIL_REDIRECT_TO` in production.
+
 ## Audit logging
 
 Access to and changes of personal data are written as audit entries with `audit()` in `core/audit.py`
