@@ -9,12 +9,14 @@ import uuid
 from unittest import mock
 
 from django.conf import settings
+from django.core.mail import EmailMessage
 from django.db import DatabaseError
 from django.http import HttpRequest, JsonResponse
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import NoReverseMatch, clear_url_caches, path, reverse
 
 import core.urls
+from core.mail import RedirectingEmailBackend
 
 logger = logging.getLogger(__name__)
 
@@ -157,3 +159,40 @@ class LoggingTests(SimpleTestCase):
         logger.warning("no request")
 
         self.assertIn("[core.tests] [-] no request", self.lines(stream)[-1])
+
+
+class RedirectingEmailBackendTests(SimpleTestCase):
+    def setUp(self):
+        patcher = mock.patch("django.core.mail.backends.smtp.EmailBackend.send_messages", side_effect=lambda messages: len(messages))
+        self.smtp_send = patcher.start()
+        self.addCleanup(patcher.stop)
+        mailers = {"default": {"BACKEND": "core.mail.RedirectingEmailBackend", "OPTIONS": {"host": "smtp.example.com", "redirect_to": ["team@example.com"]}}}
+        self.enterContext(override_settings(MAILERS=mailers))
+
+    def sent(self) -> list[EmailMessage]:
+        return self.smtp_send.call_args.args[0]
+
+    def test_sends_to_redirect_address_and_keeps_original_recipients(self):
+        message = EmailMessage(subject="Hello", body="Body", to=["a@example.com"], cc=["b@example.com"], bcc=["c@example.com"])
+
+        self.assertEqual(message.send(), 1)
+
+        [redirected] = self.sent()
+        self.assertEqual(redirected.recipients(), ["team@example.com"])
+        self.assertEqual(redirected.subject, "[a@example.com, b@example.com, c@example.com] Hello")
+        self.assertEqual(redirected.extra_headers["X-Original-To"], "a@example.com, b@example.com, c@example.com")
+        self.assertEqual(redirected.body, "Body")
+
+    def test_does_not_modify_the_original_message(self):
+        message = EmailMessage(subject="Hello", to=["a@example.com"], headers={"X-Test": "1"})
+
+        message.send()
+
+        self.assertEqual(message.to, ["a@example.com"])
+        self.assertEqual(message.subject, "Hello")
+        self.assertEqual(message.extra_headers, {"X-Test": "1"})
+        self.assertEqual(self.sent()[0].extra_headers["X-Test"], "1")
+
+    def test_requires_a_redirect_address(self):
+        with self.assertRaises(ValueError):
+            RedirectingEmailBackend(alias="default", host="smtp.example.com", redirect_to=[])

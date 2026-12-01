@@ -67,6 +67,7 @@ extends:
       LOCIZE_PROJECT_ID: "8d851889-2950-437b-80e8-b4ef26317ff9"
       VETY_API_URL: "https://testi.vaso.hel.fi/api"
       VETY_API_TIMEOUT: "10"
+      EMAIL_REDIRECT_TO: "vety@codemen.fi"
     ## Staging definitions
     configMapStage: # pod environment variables
       DEBUG: "0"
@@ -99,6 +100,7 @@ extends:
       VETY_API_URL: "https://testi.vaso.hel.fi/api"
       VETY_API_TIMEOUT: "10"
       LOCIZE_PROJECT_ID: "8d851889-2950-437b-80e8-b4ef26317ff9"
+      EMAIL_REDIRECT_TO: "vety@codemen.fi"
     ## Production definitions
     ## Production is using staging image
     configMap: # pod environment variables

@@ -166,20 +166,22 @@ STATIC_ROOT = env.str("STATIC_ROOT", default=str(BASE_DIR / "static"))
 
 # Without EMAIL_HOST, emails are printed to the console.
 _email_host = env.str("EMAIL_HOST", default="")  # pyright: ignore
+# Dev and test only: send all email to these addresses instead of the real recipients (see core/mail.py),
+# because test applications have made-up guardian addresses. Never set in production.
+EMAIL_REDIRECT_TO = [address.strip() for address in env.list("EMAIL_REDIRECT_TO", default=[]) if address.strip()]  # pyright: ignore
 if _email_host:
-    MAILERS = {
-        "default": {
-            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-            "OPTIONS": {
-                "host": _email_host,
-                "port": env.int("EMAIL_PORT", default=587),
-                "username": env.str("EMAIL_HOST_USER", default=""),  # pyright: ignore
-                "password": env.str("EMAIL_HOST_PASSWORD", default=""),  # pyright: ignore
-                "use_tls": env.bool("EMAIL_USE_TLS", default=True),
-                "timeout": env.int("EMAIL_TIMEOUT", default=10),
-            },
-        },
+    _smtp_options = {
+        "host": _email_host,
+        "port": env.int("EMAIL_PORT", default=587),
+        "username": env.str("EMAIL_HOST_USER", default=""),  # pyright: ignore
+        "password": env.str("EMAIL_HOST_PASSWORD", default=""),  # pyright: ignore
+        "use_tls": env.bool("EMAIL_USE_TLS", default=True),
+        "timeout": env.int("EMAIL_TIMEOUT", default=10),
     }
+    if EMAIL_REDIRECT_TO:
+        MAILERS = {"default": {"BACKEND": "core.mail.RedirectingEmailBackend", "OPTIONS": {**_smtp_options, "redirect_to": EMAIL_REDIRECT_TO}}}
+    else:
+        MAILERS = {"default": {"BACKEND": "django.core.mail.backends.smtp.EmailBackend", "OPTIONS": _smtp_options}}
 else:
     MAILERS = {
         "default": {
