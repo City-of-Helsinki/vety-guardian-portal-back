@@ -74,6 +74,7 @@ extends:
       LOCIZE_PROJECT_ID: "8d851889-2950-437b-80e8-b4ef26317ff9"
       EMAIL_REDIRECT_TO: "vety@codemen.fi"
       EMAIL_HOST: "relay.hel.fi"
+      EMAIL_PORT: "25"
       DEFAULT_FROM_ADDRESS: "no-reply.esiopetukseen@hel.fi"
       # VTJ_HEL_TOKEN_URL: ""
       # VTJ_HEL_CLIENT_ID: ""
