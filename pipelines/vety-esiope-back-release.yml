@@ -68,6 +68,9 @@ extends:
       VETY_API_URL: "https://testi.vaso.hel.fi/api"
       VETY_API_TIMEOUT: "10"
       EMAIL_REDIRECT_TO: "vety@codemen.fi"
+      EMAIL_HOST: "relay.hel.fi"
+      EMAIL_PORT: "25"
+      DEFAULT_FROM_ADDRESS: "no-reply.esiopetukseen@hel.fi"
     ## Staging definitions
     configMapStage: # pod environment variables
       DEBUG: "0"
@@ -101,6 +104,9 @@ extends:
       VETY_API_TIMEOUT: "10"
       LOCIZE_PROJECT_ID: "8d851889-2950-437b-80e8-b4ef26317ff9"
       EMAIL_REDIRECT_TO: "vety@codemen.fi"
+      EMAIL_HOST: "relay.hel.fi"
+      EMAIL_PORT: "25"
+      DEFAULT_FROM_ADDRESS: "no-reply.esiopetukseen@hel.fi"
     ## Production definitions
     ## Production is using staging image
     configMap: # pod environment variables
@@ -124,6 +130,9 @@ extends:
       AUDIT_LOG_ENV: "prod"
       # Include the port (otherwise port 9200 is used)
       AUDIT_LOG_ES_URL: "https://platta-audit-elastic.hel.fi:443"
+      EMAIL_HOST: "relay.hel.fi"
+      EMAIL_PORT: "25"
+      DEFAULT_FROM_ADDRESS: "no-reply.esiopetukseen@hel.fi"
       # Environment specific, fill in actual values:
       # VTJ_HEL_CLIENT_ID: ""
       # Secrets (SECRET_KEY, DB_PASSWORD, VTJ_HEL_CLIENT_SECRET) must not be defined here
