@@ -24,8 +24,9 @@ from vtj.serializers import ErrorResponseSerializer
 from .eligibility import check_eligibility
 from .emails import send_submission_confirmation
 from .models.application import ApplicationStatus, PreschoolApplication
+from .models.config import PortalConfig
 from .pdf import application_pdf_filename, render_application_pdf
-from .serializers import PreschoolApplicationSerializer
+from .serializers import PortalConfigSerializer, PreschoolApplicationSerializer
 from .translations import FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES, TranslationError
 
 logger = logging.getLogger(__name__)
@@ -209,3 +210,17 @@ class PreschoolApplicationForDependantView(APIView):
             audit(request, Operation.CREATE, Message.APPLICATION_CREATED, role=Role.OWNER, target_type=TargetType.APPLICATION, target_ids=[application.pk])
 
         return Response(PreschoolApplicationSerializer(application, context={"request": request}).data, status=status.HTTP_201_CREATED)
+
+
+class PortalConfigView(generics.RetrieveAPIView):
+    """
+    GET /config/
+
+    Portal-wide settings, e.g. the earliest selectable taydentava_varhaiskasvatus_aloitus.
+    """
+
+    permission_classes = [HasVerifiedIdentity]
+    serializer_class = PortalConfigSerializer
+
+    def get_object(self) -> PortalConfig:
+        return PortalConfig.load()
