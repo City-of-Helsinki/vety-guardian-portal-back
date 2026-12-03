@@ -70,7 +70,7 @@ extends:
       EMAIL_REDIRECT_TO: "vety@codemen.fi"
       EMAIL_HOST: "relay.hel.fi"
       EMAIL_PORT: "25"
-      DEFAULT_FROM_ADDRESS: "no-reply.esiopetukseen@hel.fi"
+      DEFAULT_FROM_EMAIL: "no-reply.esiopetukseen@hel.fi"
     ## Staging definitions
     configMapStage: # pod environment variables
       DEBUG: "0"
@@ -106,7 +106,7 @@ extends:
       EMAIL_REDIRECT_TO: "vety@codemen.fi"
       EMAIL_HOST: "relay.hel.fi"
       EMAIL_PORT: "25"
-      DEFAULT_FROM_ADDRESS: "no-reply.esiopetukseen@hel.fi"
+      DEFAULT_FROM_EMAIL: "no-reply.esiopetukseen@hel.fi"
     ## Production definitions
     ## Production is using staging image
     configMap: # pod environment variables
@@ -132,7 +132,7 @@ extends:
       AUDIT_LOG_ES_URL: "https://platta-audit-elastic.hel.fi:443"
       EMAIL_HOST: "relay.hel.fi"
       EMAIL_PORT: "25"
-      DEFAULT_FROM_ADDRESS: "no-reply.esiopetukseen@hel.fi"
+      DEFAULT_FROM_EMAIL: "no-reply.esiopetukseen@hel.fi"
       # Environment specific, fill in actual values:
       # VTJ_HEL_CLIENT_ID: ""
       # Secrets (SECRET_KEY, DB_PASSWORD, VTJ_HEL_CLIENT_SECRET) must not be defined here
