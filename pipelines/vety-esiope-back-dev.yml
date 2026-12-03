@@ -75,7 +75,7 @@ extends:
       EMAIL_REDIRECT_TO: "vety@codemen.fi"
       EMAIL_HOST: "relay.hel.fi"
       EMAIL_PORT: "25"
-      DEFAULT_FROM_ADDRESS: "no-reply.esiopetukseen@hel.fi"
+      DEFAULT_FROM_EMAIL: "no-reply.esiopetukseen@hel.fi"
       # VTJ_HEL_TOKEN_URL: ""
       # VTJ_HEL_CLIENT_ID: ""
       # Secrets (SECRET_KEY, DB_PASSWORD, VTJ_HEL_CLIENT_SECRET) must not be defined here
