@@ -110,11 +110,14 @@ extends:
     ## Production definitions
     ## Production is using staging image
     configMap: # pod environment variables
-      ALLOWED_HOSTS: "vety-esiope-back.prod-se.hel.ninja,vety-esiope-back.hel.ninja"
-      CORS_ALLOWED_ORIGINS: "https://vety-esiope-front.prod-se.hel.ninja"
-      CSRF_TRUSTED_ORIGINS: "https://vety-esiope-front.prod-se.hel.ninja"
+      ALLOWED_HOSTS: "vety-esiope-back.prod-se.hel.ninja"
+      CORS_ALLOWED_ORIGINS: "https://vety-esiope-front.prod-se.hel.ninja,https://esiopetukseen.hel.fi,https://forskoleanmalan.hel.fi,https://topreprimary.hel.fi"
+      CSRF_TRUSTED_ORIGINS: "https://vety-esiope-front.prod-se.hel.ninja,https://esiopetukseen.hel.fi,https://forskoleanmalan.hel.fi,https://topreprimary.hel.fi"
       TOKEN_AUTH_ISSUER: "https://tunnistus.hel.ninja/auth/realms/helsinki-tunnistus"
-      TOKEN_AUTH_AUDIENCE: "vety-api-prod"
+      TOKEN_AUTH_AUDIENCE: "vety-api"
+      HELSINKI_PROFILE_API_URL: "https://api.hel.fi/profiili/graphql/"
+      HELSINKI_PROFILE_API_AUDIENCE: "profile-api"
+      HELSINKI_PROFILE_API_TIMEOUT: "10"
       DEBUG: "0"
       APPLY_MIGRATIONS: "1"
       VTJ_HEL_TIMEOUT: "10"
@@ -128,11 +131,7 @@ extends:
       LOG_FORMAT: "json"
       # Audit logging, see core/audit.py. Mapped as constant_keyword in Elastic: keep one value per stream.
       AUDIT_LOG_ENV: "prod"
-      # Include the port (otherwise port 9200 is used)
       AUDIT_LOG_ES_URL: "https://platta-audit-elastic.hel.fi:443"
       EMAIL_HOST: "relay.hel.fi"
       EMAIL_PORT: "25"
       DEFAULT_FROM_EMAIL: "no-reply.esiopetukseen@hel.fi"
-      # Environment specific, fill in actual values:
-      # VTJ_HEL_CLIENT_ID: ""
-      # Secrets (SECRET_KEY, DB_PASSWORD, VTJ_HEL_CLIENT_SECRET) must not be defined here
