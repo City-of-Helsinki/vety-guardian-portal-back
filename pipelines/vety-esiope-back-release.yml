@@ -122,7 +122,7 @@ extends:
       APPLY_MIGRATIONS: "1"
       VTJ_HEL_TIMEOUT: "10"
       VTJ_HEL_ENDPOINT: "https://vtj-api.apigw-int.hel.fi/api/HenkilonTunnuskysely"
-      VTJ_TOKEN_URL: "https://auth.apigw.hel.fi/realms/api/protocol/openid-connect/token"
+      VTJ_HEL_TOKEN_URL: "https://auth.apigw.hel.fi/realms/api/protocol/openid-connect/token"
       # Django admin is never enabled in staging or production
       ADMIN_ENABLED: "0"
       VETY_LOG_LEVEL: "INFO"
