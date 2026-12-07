@@ -27,7 +27,7 @@ from .vtj_types import Henkilo, Huollettava, Huoltaja, ensure_list
 
 logger = logging.getLogger(__name__)
 
-SOSONIMI_BASIC = "PERUSSANOMA 1"
+SOSONIMI_BASIC = "PERUSSANOMA 3"
 SOSONIMI_GET_DEPENDANTS = "HUOLTAJA-HUOLLETTAVAT"  # query person as guardian -> returns Huollettava list (DEPENDANTS)
 SOSONIMI_GET_GUARDIANS = "HUOLLETTAVA-HUOLTAJAT"  # query person as ward -> returns Huoltaja list (GUARDIANS)
 
@@ -151,7 +151,7 @@ def _extract_error_message(return_code: Any) -> str:
 
 
 def get_basic_info(ssn: str, end_user: str) -> Henkilo:
-    """SoSoNimi = 'PERUSSANOMA 1' - matches the public PERUSLT1 basic data package."""
+    """SoSoNimi = 'PERUSSANOMA 3' - matches the public PERUSLT1 basic data package."""
     data = _call(ssn, SOSONIMI_BASIC, end_user)
     return Henkilo.from_response(ssn, data.get("Henkilo") or {})
 

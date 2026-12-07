@@ -22,7 +22,7 @@ MOCK_URL = "/vtj-mock/api/HenkilonTunnuskysely"
 urlpatterns = [path(MOCK_URL.lstrip("/"), henkilon_tunnuskysely)]
 
 
-def _body(ssn: str, sosonimi: str = "PERUSSANOMA 1", end_user: str = "test-user") -> bytes:
+def _body(ssn: str, sosonimi: str = "PERUSSANOMA 3", end_user: str = "test-user") -> bytes:
     return json.dumps({"Henkilotunnus": ssn, "SoSoNimi": sosonimi, "Loppukayttaja": end_user}).encode()
 
 
