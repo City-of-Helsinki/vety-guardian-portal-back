@@ -131,7 +131,7 @@ class PreschoolApplicationApiTests(APITestCase):
         self.assertEqual([m.to for m in mail.outbox], [["huoltaja@example.com"], ["toinen@example.com"]])
         message = mail.outbox[0]
         self.assertIn("esiopetukseen", message.subject)
-        for text in ("vastaanotettu", "tagits emot", "received"):
+        for text in ("Kiitos ilmoittautumisesta esiopetukseen", "Tack för din anmälan till förskolan", "Thank you for enrolling in pre-primary education"):
             self.assertIn(text, message.body)
 
     def test_draft_save_sends_no_email(self):

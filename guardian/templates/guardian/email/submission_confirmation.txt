@@ -1,36 +1,56 @@
-{% autoescape off %}(På svenska nedan / In English below)
+{% autoescape off %}
 
-Hei,
-
-lapsesi ilmoittautuminen esiopetukseen on vastaanotettu.
-
-Saat tiedon esiopetuspaikasta myöhemmin.
-
-Tähän viestiin ei voi vastata.
-
-Helsingin kaupunki, Kasvatuksen ja koulutuksen toimiala
-
-----------------------------------------
-
-Hej,
-
-ditt barns anmälan till förskoleundervisning har tagits emot.
-
-Du får information om förskoleplatsen senare.
-
-Du kan inte svara på det här meddelandet.
-
-Helsingfors stad, Fostrans- och utbildningssektorn
+Kiitos ilmoittautumisesta esiopetukseen!
+Mitä seuraavaksi tapahtuu?
+1. Ota sähköinen asiointipalvelu Edlevo käyttöön.
+Ilmoitamme esiopetuspaikasta Edlevossa. Kun hyväksyt sähköisen tiedoksiannon, saat sähköpostiisi
+viestin kun lapsellesi on osoitettu esiopetuspaikka. Lue lisää Edlevon käyttöönotosta Sähköinen
+asiointi | Helsingin kaupunki
+2. Saat ilmoituksen esiopetuspaikasta 11.-12.2.2027 Edlevoon.
+3. Hyväksy tai hylkää lapsellesi osoitettu paikka Edlevossa.
+4. Jos hylkäät paikan, hae uutta esiopetuspaikkaa Edlevossa 12.-28.2.2027.
+Jos sinulla on kysyttävää esiopetukseen hakemisesta, ota yhteyttä palveluohjaukseen.
+Sähköposti: varepalveluohjaus@hel.fi
+Puhelin: 09 310 80488
+Puhelinpalvelu on auki maanantaina, tiistaina, keskiviikkona ja perjantaina klo 9–12 sekä torstaina klo
+9–11. Palvelemme ruotsiksi perjantaisin klo 9–12.
 
 ----------------------------------------
 
-Hello,
+Tack för din anmälan till förskolan till läsåret 2027–2028!
+Vad händer härnäst?
+1. Ta i bruk och logga in i e-tjänsten Edlevo.
+Vi meddelar vilken ditt barns förskola är i Edlevo. Om du godkänt elektronisk delgivning av beslut i
+Edlevo får du ett e-postmeddelande när ni anvisat ditt barn en förskola. Läs mer om hur du använder
+Edlevo på webbsidan E-tjänster.
+2. Du får en avisering om ditt barns förskoleplats i Edlevo 11–12.2.2027.
+3. Tacka ja eller tacka nej till barnets förskoleplats i Edlevo.
+4. Om du tackar nej till platsen ska du ansöka om en ny plats i Edlevo 12–28.2.2027.
+Om du har frågor om anmälan till förskolan kan du kontakta Småbarnspedagogikens
+servicehandledning.
+E-post: varepalveluohjaus@hel.fi
+Telefon: 09 310 80488
+Telefontjänsten betjänar dig på svenska fredagar kl. 9–12. På finska betjänar vi dig måndagar, tisdagar,
+onsdagar och fredagar kl. 9–12 samt torsdagar kl. 9-11.
 
-your child's preschool enrolment has been received.
+----------------------------------------
 
-You will be informed of the preschool place later.
-
-Please do not reply to this message.
-
-City of Helsinki, Education Division
+Thank you for enrolling in pre-primary education
+What happens next?
+1. Sign up for the Edlevo e-service.
+We will notify you of your child’s pre-primary education place via Edlevo. Once you have accepted the
+electronic notifications, you will receive an email when a pre-primary education place has been
+allocated to your child. Find out more about getting started with Edlevo at Edlevo e-service | City of
+Helsinki
+2. You will receive notification of your child’s pre-primary education place via Edlevo on 11–12
+February 2027.
+3. Accept or decline the place allocated to your child on Edlevo.
+4. If you decline the place, apply for a new pre-primary education place via Edlevo during 12–28
+February 2027.
+If you have any questions about applying for pre-primary education, please contact the service
+guidance team.
+Email: varepalveluohjaus@hel.fi
+Telephone: +358 9 310 80488
+The telephone service is open on Mondays, Tuesdays, Wednesdays and Fridays during 9am–12 pm
+noon, and on Thursdays 9–11 am. We provide service in Swedish on Fridays during 9am–12 pm noon.
 {% endautoescape %}

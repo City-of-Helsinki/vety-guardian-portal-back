@@ -10,7 +10,7 @@ from .models.application import PreschoolApplication
 
 logger = logging.getLogger(__name__)
 
-SUBJECT = "Ilmoittautuminen esiopetukseen vastaanotettu / Anmälan till förskoleundervisning mottagen / Preschool enrolment received"
+SUBJECT = "Kiitos ilmoittautumisesta esiopetukseen 2027-2028!"
 
 
 def confirmation_recipients(application: PreschoolApplication) -> list[str]:
