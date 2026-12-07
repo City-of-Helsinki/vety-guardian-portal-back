@@ -641,7 +641,7 @@ def handle_request(path: str, raw_body: bytes) -> tuple[int, dict]:
         henkilo["Huollettava"] = person.get("Huollettava", [])
     elif sosonimi == "HUOLLETTAVA-HUOLTAJAT":
         henkilo["Huoltaja"] = person.get("Huoltaja", [])
-    elif sosonimi != "PERUSSANOMA 1":
+    elif sosonimi != "PERUSSANOMA 3":
         return 400, {"error": f"unrecognized SoSoNimi: {sosonimi!r}"}
 
     return 200, _envelope({"Paluukoodi": {"koodi": "0000", "value": "OK"}, "Henkilo": henkilo})
