@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Any
 
 from django.db import models
@@ -9,6 +10,7 @@ from rest_framework.settings import api_settings
 
 from .eligibility import check_eligibility
 from .models.application import ApplicationStatus, HoidonTarve, PalvelunTarve, PreschoolApplication
+from .models.config import PortalConfig
 
 REQUIRED_MESSAGE = "This field is required."
 
@@ -149,6 +151,12 @@ class PreschoolApplicationSerializer(serializers.ModelSerializer):
 
         return attrs
 
+    def validate_taydentava_varhaiskasvatus_aloitus(self, value: date | None) -> date | None:
+        minimum = PortalConfig.load().taydentava_varhaiskasvatus_aloitus_min
+        if value is not None and minimum is not None and value < minimum:
+            raise serializers.ValidationError(f"Date must be on or after {minimum.isoformat()}.", code="min_date")
+        return value
+
     def _validate_eligibility(self, instance: PreschoolApplication | None) -> None:
         """Also covers drafts created before the eligibility rules existed, or before the child's VTJ data changed."""
         if instance is None or instance.dependant is None:
@@ -175,3 +183,9 @@ class PreschoolApplicationSerializer(serializers.ModelSerializer):
         if validated_data.get("status") == ApplicationStatus.SUBMITTED:
             validated_data["submitted_at"] = timezone.now()
         return super().update(instance, validated_data)
+
+
+class PortalConfigSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PortalConfig
+        fields = ["taydentava_varhaiskasvatus_aloitus_min"]

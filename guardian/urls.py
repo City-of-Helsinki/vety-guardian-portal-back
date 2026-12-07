@@ -1,8 +1,10 @@
 from django.urls import path
 
-from .views import PreschoolApplicationDetailView, PreschoolApplicationForDependantView, PreschoolApplicationPdfView
+from .views import PortalConfigView, PreschoolApplicationDetailView, PreschoolApplicationForDependantView, PreschoolApplicationPdfView
 
 urlpatterns = [
+    # GET -> portaalin asetukset
+    path("config/", PortalConfigView.as_view(), name="portal-config"),
     # GET -> hae hakemus uuid:lla, PUT -> päivitä / lähetä hakemus
     path(
         "preschool-application-form/<uuid:uuid>/",

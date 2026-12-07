@@ -9,6 +9,7 @@ from django.core import mail
 from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import CommandError, call_command
+from django.db import IntegrityError, transaction
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from resilient_logger.models import ResilientLogEntry
@@ -22,6 +23,7 @@ from vtj.models import Dependant, Guardian
 from .eligibility import NOT_PRESCHOOL_AGE, NOT_RESIDENT_HELSINKI, check_eligibility, is_allowed_municipality
 from .emails import confirmation_recipients, send_submission_confirmation
 from .models.application import ApplicationStatus, PreschoolApplication
+from .models.config import PortalConfig
 from .pdf import application_pdf_filename, render_application_html
 from .preschool_year import get_target_preschool_year
 from .translations import TranslationError, Translator
@@ -797,3 +799,77 @@ class ApplicationAuditTests(APITestCase):
         self.assertEqual(self.client.post(self.for_dependant_url()).status_code, status.HTTP_404_NOT_FOUND)
 
         self.assertFalse(ResilientLogEntry.objects.exists())
+
+
+@override_settings(**ELIGIBILITY_SETTINGS)
+class PortalConfigTests(APITestCase):
+    def setUp(self):
+        guardian = Guardian.objects.create(ssn=GUARDIAN_SSN)
+        self.dependant = Dependant.objects.create(ssn=CHILD_SSN, **ELIGIBLE_DEPENDANT)
+        self.dependant.guardians.add(guardian)
+        self.client.force_authenticate(create_user(GUARDIAN_SSN))
+
+    def set_min_date(self, value: date | None) -> None:
+        config = PortalConfig.load()
+        config.taydentava_varhaiskasvatus_aloitus_min = value
+        config.save()
+
+    def put_aloitus(self, value: str):
+        application = PreschoolApplication.objects.create(dependant=self.dependant, h1_henkilotunnus=GUARDIAN_SSN)
+        url = reverse("preschool-application-detail", kwargs={"uuid": application.pk})
+        return self.client.put(url, {"taydentavaVarhaiskasvatusAloitus": value}, format="json")
+
+    def test_get_config_without_value(self):
+        response = self.client.get(reverse("portal-config"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json(), {"taydentavaVarhaiskasvatusAloitusMin": None})
+
+    def test_get_config_with_value(self):
+        self.set_min_date(date(2027, 8, 1))
+        response = self.client.get(reverse("portal-config"))
+        self.assertEqual(response.json(), {"taydentavaVarhaiskasvatusAloitusMin": "2027-08-01"})
+
+    def test_get_config_requires_verified_identity(self):
+        self.client.force_authenticate(create_user())
+        response = self.client.get(reverse("portal-config"))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_only_one_row_allowed(self):
+        PortalConfig.load()
+        PortalConfig.load()
+        self.assertEqual(PortalConfig.objects.count(), 1)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            PortalConfig.objects.create(id=2)
+
+    def test_aloitus_before_min_is_rejected(self):
+        self.set_min_date(date(2027, 8, 1))
+        response = self.put_aloitus("2027-07-31")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.json()["taydentavaVarhaiskasvatusAloitus"][0]["code"], "min_date")
+
+    def test_aloitus_on_min_is_accepted(self):
+        self.set_min_date(date(2027, 8, 1))
+        response = self.put_aloitus("2027-08-01")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_aloitus_without_min_is_accepted(self):
+        response = self.put_aloitus("2020-01-01")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_set_portal_config_command(self):
+        out = StringIO()
+        call_command("set_portal_config", "taydentava_varhaiskasvatus_aloitus_min=2027-08-01", stdout=out)
+        self.assertEqual(PortalConfig.load().taydentava_varhaiskasvatus_aloitus_min, date(2027, 8, 1))
+        call_command("set_portal_config", "taydentava_varhaiskasvatus_aloitus_min=none", stdout=out)
+        self.assertIsNone(PortalConfig.load().taydentava_varhaiskasvatus_aloitus_min)
+
+    def test_set_portal_config_command_shows_values(self):
+        self.set_min_date(date(2027, 8, 1))
+        out = StringIO()
+        call_command("set_portal_config", stdout=out)
+        self.assertIn("taydentava_varhaiskasvatus_aloitus_min: 2027-08-01", out.getvalue())
+
+    def test_set_portal_config_command_rejects_bad_input(self):
+        for arg in ["taydentava_varhaiskasvatus_aloitus_min=1.8.2027", "unknown=1", "created_at=none", "no_equals_sign"]:
+            with self.subTest(arg=arg), self.assertRaises(CommandError):
+                call_command("set_portal_config", arg, stdout=StringIO())
