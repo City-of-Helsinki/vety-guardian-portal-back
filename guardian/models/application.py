@@ -108,3 +108,13 @@ class PreschoolApplication(BaseModel):
 
     def __str__(self):
         return f"Esiopetushakemus {self.id} (created at {self.created_at})"
+
+    def guardian_slot(self, ssn: str) -> str | None:
+        """Which guardian slot ("h1" / "h2") the person with this henkilötunnus is in"""
+        if not ssn:
+            return None
+        if ssn == self.h1_henkilotunnus:
+            return "h1"
+        if ssn == self.h2_henkilotunnus:
+            return "h2"
+        return None

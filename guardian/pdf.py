@@ -56,7 +56,7 @@ def _logo_data_uri(lang: str) -> str:
     return f"data:image/svg+xml;base64,{base64.b64encode(svg).decode()}"
 
 
-def render_application_html(application: PreschoolApplication, lang: str) -> str:
+def render_application_html(application: PreschoolApplication, lang: str, viewer_ssn: str) -> str:
     t = Translator(lang)
 
     # Mirrors the `laajuus` list in Esikatselu.tsx.
@@ -71,6 +71,7 @@ def render_application_html(application: PreschoolApplication, lang: str) -> str
         "t": t,
         "lang": lang,
         "application": application,
+        "current_guardian": application.guardian_slot(viewer_ssn),
         "laajuus": laajuus,
         "arkipoissaolot": arkipoissaolot,
         "logo": _logo_data_uri(lang),
@@ -93,8 +94,8 @@ def application_pdf_filename(application: PreschoolApplication) -> str:
     return "_".join(parts)[:FILENAME_MAX_LENGTH].rstrip("_") + ".pdf"
 
 
-def render_application_pdf(application: PreschoolApplication, lang: str) -> bytes:
-    html = render_application_html(application, lang)
+def render_application_pdf(application: PreschoolApplication, lang: str, viewer_ssn: str) -> bytes:
+    html = render_application_html(application, lang, viewer_ssn)
     url_fetcher = URLFetcher(allowed_protocols={"data"})
     # Passed to WeasyPrint instead of a <style> in the template, which would need autoescaping turned off.
     stylesheet = CSS(string=(ASSETS_DIR / "application_pdf.css").read_text(encoding="utf-8"), url_fetcher=url_fetcher)

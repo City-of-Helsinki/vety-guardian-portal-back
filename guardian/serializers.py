@@ -106,13 +106,15 @@ class PreschoolApplicationSerializer(serializers.ModelSerializer):
         """Which guardian slot (h1 / h2) the logged-in user is in."""
         request = self.context.get("request")
         ssn = getattr(getattr(request, "user", None), "national_identification_number", "")
-        if not ssn:
-            return None
-        if ssn == instance.h1_henkilotunnus:
-            return "h1"
-        if ssn == instance.h2_henkilotunnus:
-            return "h2"
-        return None
+        return instance.guardian_slot(ssn)
+
+    def to_representation(self, instance: PreschoolApplication) -> dict[str, Any]:
+        data = super().to_representation(instance)
+        current_guardian = data.get("current_guardian")
+        for guardian in CURRENT_GUARDIAN_CHOICES:
+            if guardian != current_guardian:
+                data[f"{guardian}_henkilotunnus"] = ""
+        return data
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         instance: PreschoolApplication | None = self.instance
