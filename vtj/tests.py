@@ -1,5 +1,6 @@
 import json
 import uuid
+from datetime import date
 from unittest.mock import Mock, patch
 
 import requests
@@ -15,7 +16,7 @@ from vtj.exceptions import VTJAuthenticationError, VTJConnectionError, VTJRespon
 from vtj.models import Dependant, Guardian
 from vtj.testing.mock_server import NOT_FOUND_SSN, PATH, handle_request
 from vtj.testing.views import henkilon_tunnuskysely
-from vtj.vtj_types import Henkilo, Lahiosoite
+from vtj.vtj_types import Henkilo, Huollettava, Huoltaja, Lahiosoite, date_of_birth_from_ssn
 
 MOCK_URL = "/vtj-mock/api/HenkilonTunnuskysely"
 
@@ -304,3 +305,25 @@ class IsProtectedFamilyTests(APITestCase):
         self.assertEqual(self.get().status_code, 404)
 
         self.assertFalse(ResilientLogEntry.objects.exists())
+
+
+class DateOfBirthTests(SimpleTestCase):
+    def test_derived_from_ssn(self):
+        self.assertEqual(date_of_birth_from_ssn("010216-998X"), date(1916, 2, 1))
+        self.assertEqual(date_of_birth_from_ssn("291221A9988"), date(2021, 12, 29))
+        self.assertEqual(date_of_birth_from_ssn("291221F9988"), date(2021, 12, 29))
+        self.assertEqual(date_of_birth_from_ssn("010190Y123A"), date(1990, 1, 1))
+        self.assertEqual(date_of_birth_from_ssn("010150+123A"), date(1850, 1, 1))
+
+    def test_invalid_ssn(self):
+        for ssn in (None, "", "010190", "010190Z123A", "320190-123A", "xx0190-123A"):
+            self.assertIsNone(date_of_birth_from_ssn(ssn), ssn)
+
+    def test_rows_fall_back_to_ssn_without_syntymaaika(self):
+        row = {"Henkilotunnus": "291221A9988"}
+        self.assertEqual(Huollettava.from_row(row).date_of_birth, date(2021, 12, 29))
+        self.assertEqual(Huoltaja.from_row(row).date_of_birth, date(2021, 12, 29))
+
+    def test_syntymaaika_wins_over_ssn(self):
+        row = {"Henkilotunnus": "291221A9988", "Syntymaaika": "20200101"}
+        self.assertEqual(Huollettava.from_row(row).date_of_birth, date(2020, 1, 1))

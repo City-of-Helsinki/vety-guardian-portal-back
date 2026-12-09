@@ -33,6 +33,35 @@ def parse_vtj_date(value: str | None) -> datetime.date | None:
         return None
 
 
+# Century sign (7th character) of a henkilotunnus -> century. The extra signs
+# (Y, X, W, V, U for the 1900s and B-F for the 2000s) have been in use since 2023.
+_HETU_CENTURIES = {"+": 1800, **dict.fromkeys("-YXWVU", 1900), **dict.fromkeys("ABCDEF", 2000)}
+
+
+def date_of_birth_from_ssn(ssn: str | None) -> datetime.date | None:
+    """
+    Derives the date of birth from a henkilotunnus (DDMMYY + century sign + ...).
+    Returns None if `ssn` is missing or doesn't encode a valid date.
+    """
+    if not ssn or len(ssn) < 7:
+        return None
+    century = _HETU_CENTURIES.get(ssn[6].upper())
+    if century is None:
+        return None
+    try:
+        return date(century + int(ssn[4:6]), int(ssn[2:4]), int(ssn[0:2]))
+    except ValueError:
+        return None
+
+
+def parse_date_of_birth(row: dict) -> datetime.date | None:
+    """
+    `Syntymaaika` from a Huollettava/Huoltaja row, falling back to the date
+    encoded in the row's henkilotunnus when VTJ leaves it out.
+    """
+    return parse_vtj_date(row.get("Syntymaaika")) or date_of_birth_from_ssn(row.get("Henkilotunnus"))
+
+
 def ensure_list(value: Any) -> list[dict]:
     """Normalizes single-row dicts to a list (XSD maxOccurs=unbounded can still come back as one object in JSON)."""
     if not value:
@@ -88,7 +117,7 @@ class Huollettava:
             ssn=row.get("Henkilotunnus", "") or "",
             last_name=(row.get("NykyinenSukunimi") or {}).get("Sukunimi", "") or "",
             first_names=(row.get("NykyisetEtunimet") or {}).get("Etunimet", "") or "",
-            date_of_birth=parse_vtj_date(row.get("Syntymaaika")),
+            date_of_birth=parse_date_of_birth(row),
         )
 
 
@@ -107,7 +136,7 @@ class Huoltaja:
             ssn=row.get("Henkilotunnus", "") or "",
             last_name=(row.get("NykyinenSukunimi") or {}).get("Sukunimi", "") or "",
             first_names=(row.get("NykyisetEtunimet") or {}).get("Etunimet", "") or "",
-            date_of_birth=parse_vtj_date(row.get("Syntymaaika")),
+            date_of_birth=parse_date_of_birth(row),
         )
 
 
