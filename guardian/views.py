@@ -117,8 +117,9 @@ class PreschoolApplicationPdfView(generics.GenericAPIView):
             return Response({"error": "Unsupported language"}, status=status.HTTP_400_BAD_REQUEST)
 
         application = self.get_object()
+        ssn = request.user.national_identification_number  # pyright: ignore[reportAttributeAccessIssue]
         try:
-            pdf = render_application_pdf(application, lang)
+            pdf = render_application_pdf(application, lang, ssn)
         except TranslationError as exc:
             logger.error(f"Application PDF failed: {exc!s}")
             return Response({"error": "Translations unavailable"}, status=status.HTTP_503_SERVICE_UNAVAILABLE)

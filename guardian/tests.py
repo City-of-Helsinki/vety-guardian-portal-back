@@ -213,8 +213,9 @@ class PreschoolApplicationApiTests(APITestCase):
         # The guardian who opens the application first is h1.
         response = self.client.post(url)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.json())
-        self.assertEqual(response.data["h1_henkilotunnus"], GUARDIAN_SSN)
-        self.assertEqual(response.data["h2_henkilotunnus"], other_ssn)
+        application = PreschoolApplication.objects.get(pk=response.data["id"])
+        self.assertEqual(application.h1_henkilotunnus, GUARDIAN_SSN)
+        self.assertEqual(application.h2_henkilotunnus, other_ssn)
         self.assertEqual(response.data["current_guardian"], "h1")
 
         self.client.force_authenticate(create_user(other_ssn))
@@ -229,6 +230,18 @@ class PreschoolApplicationApiTests(APITestCase):
         self.dependant.guardians.add(Guardian.objects.create(ssn=other_ssn))
         application = PreschoolApplication.objects.create(dependant=self.dependant, h1_henkilotunnus=GUARDIAN_SSN, h2_henkilotunnus=other_ssn, **fields)
         return application, other_ssn
+
+    def test_guardian_sees_only_own_henkilotunnus(self):
+        application, other_ssn = self.create_two_guardian_application()
+
+        response = self.client.get(self.detail_url(str(application.pk)))
+        self.assertEqual(response.data["h1_henkilotunnus"], GUARDIAN_SSN)
+        self.assertEqual(response.data["h2_henkilotunnus"], "")
+
+        self.client.force_authenticate(create_user(other_ssn))
+        response = self.client.get(self.detail_url(str(application.pk)))
+        self.assertEqual(response.data["h1_henkilotunnus"], "")
+        self.assertEqual(response.data["h2_henkilotunnus"], other_ssn)
 
     def test_guardian_can_edit_other_guardians_unsaved_contact_details(self):
         application, _ = self.create_two_guardian_application()
@@ -504,7 +517,7 @@ class PreschoolApplicationPdfTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
 
     def test_html_content(self, _):
-        html = render_application_html(self.create_application(h1_henkilotunnus=GUARDIAN_SSN), "fi")
+        html = render_application_html(self.create_application(h1_henkilotunnus=GUARDIAN_SSN), "fi", GUARDIAN_SSN)
         for text in ["Esiopetukseen ilmoittautuminen", "Testi Lapsi", "010118-9998", "huoltaja@example.com", "Lapsen nimi", "Suomi"]:
             self.assertIn(text, html)
         self.assertInHTML(
@@ -518,22 +531,32 @@ class PreschoolApplicationPdfTests(APITestCase):
             self.assertNotIn(text, html)
 
     def test_html_muut_huoltajat(self, _):
-        html = render_application_html(self.create_application(h2_nimi="Huoltaja Kaksi", h2_henkilotunnus="010101-0101"), "fi")
+        application = self.create_application(h1_henkilotunnus=GUARDIAN_SSN, h2_nimi="Huoltaja Kaksi", h2_henkilotunnus="010101-0101")
+        html = render_application_html(application, "fi", GUARDIAN_SSN)
         self.assertIn("Muut huoltajat", html)
         self.assertIn("Huoltaja Kaksi", html)
         # Markdown like <MarkdownContent> in Esikatselu.tsx
         self.assertInHTML("<p>Muut huoltajat saavat <strong>tiedon</strong>.</p>", html)
-        self.assertInHTML(
-            '<div class="label-value" data-testid="summary-h2-henkilotunnus"><span class="label">esikatselu.henkilotunnus</span><span>010101-0101</span></div>',
-            html,
-        )
+
+    def test_html_shows_only_viewers_henkilotunnus(self, _):
+        application = self.create_application(h1_henkilotunnus=GUARDIAN_SSN, h2_nimi="Huoltaja Kaksi", h2_henkilotunnus="010101-0101")
+
+        html = render_application_html(application, "fi", GUARDIAN_SSN)
+        self.assertIn("summary-h1-henkilotunnus", html)
+        self.assertNotIn("summary-h2-henkilotunnus", html)
+        self.assertNotIn("010101-0101", html)
+
+        html = render_application_html(application, "fi", "010101-0101")
+        self.assertIn("summary-h2-henkilotunnus", html)
+        self.assertNotIn("summary-h1-henkilotunnus", html)
+        self.assertNotIn(GUARDIAN_SSN, html)
 
     def test_html_escapes_values(self, _):
-        html = render_application_html(self.create_application(h1_puhelinnumero="<b>040</b>"), "fi")
+        html = render_application_html(self.create_application(h1_puhelinnumero="<b>040</b>"), "fi", GUARDIAN_SSN)
         self.assertIn("&lt;b&gt;040&lt;/b&gt;", html)
 
     def test_html_falls_back_to_finnish_then_key(self, _):
-        html = render_application_html(self.create_application(), "sv")
+        html = render_application_html(self.create_application(), "sv", GUARDIAN_SSN)
         self.assertIn("Barnets namn", html)
         self.assertIn("Sähköpostiosoite", html)
         self.assertIn("esikatselu.henkilotunnus", html)
