@@ -21,7 +21,7 @@ from core.test_audit import CREATE_ENTRY, only_entry
 from vtj.models import Dependant, Guardian
 
 from .eligibility import NOT_PRESCHOOL_AGE, NOT_RESIDENT_HELSINKI, check_eligibility, is_allowed_municipality
-from .emails import confirmation_recipients, send_submission_confirmation
+from .emails import CONFIRMATION_CONTEXT, confirmation_recipients, send_submission_confirmation
 from .models.application import ApplicationStatus, PreschoolApplication
 from .models.config import PortalConfig
 from .pdf import application_pdf_filename, render_application_html
@@ -151,7 +151,7 @@ class PreschoolApplicationApiTests(APITestCase):
     def test_submit_succeeds_when_email_fails(self):
         application_id = self.create_draft()
         with (
-            mock.patch("guardian.emails.EmailMessage.send", side_effect=OSError("SMTP down")),
+            mock.patch("guardian.emails.EmailMultiAlternatives.send", side_effect=OSError("SMTP down")),
             self.assertLogs("guardian.emails", "ERROR"),
         ):
             response = self.client.put(self.detail_url(application_id), VALID_SUBMISSION, format="json")
@@ -716,9 +716,24 @@ class ConfirmationRecipientsTests(SimpleTestCase):
 
     def test_one_failed_recipient_does_not_stop_the_other(self):
         application = PreschoolApplication(h1_sahkoposti="a@example.com", h2_sahkoposti="b@example.com")
-        with mock.patch("guardian.emails.EmailMessage.send", side_effect=[OSError("SMTP down"), 1]), self.assertLogs("guardian.emails", "ERROR") as logs:
+        with (
+            mock.patch("guardian.emails.EmailMultiAlternatives.send", side_effect=[OSError("SMTP down"), 1]),
+            self.assertLogs("guardian.emails", "ERROR") as logs,
+        ):
             self.assertEqual(send_submission_confirmation(application), 1)
         self.assertNotIn("a@example.com", logs.output[0])
+
+    def test_sends_html_with_plain_text_alternative(self):
+        application = PreschoolApplication(h1_sahkoposti="a@example.com")
+        self.assertEqual(send_submission_confirmation(application), 1)
+        [message] = mail.outbox
+        assert isinstance(message, mail.EmailMultiAlternatives)
+        self.assertIn(CONFIRMATION_CONTEXT["e_services_url_fi"], message.body)
+        [(html, mimetype)] = message.alternatives
+        self.assertEqual(mimetype, "text/html")
+        assert isinstance(html, str)
+        self.assertIn(f'href="{CONFIRMATION_CONTEXT["e_services_url_fi"]}"', html)
+        self.assertIn(f'href="mailto:{CONFIRMATION_CONTEXT["contact_email"]}"', html)
 
 
 @override_settings(**ELIGIBILITY_SETTINGS)
