@@ -131,7 +131,7 @@ extends:
       ROOT_LOG_LEVEL: "WARNING"
       LOG_FORMAT: "json"
       # Audit logging, see core/audit.py. Mapped as constant_keyword in Elastic: keep one value per stream.
-      AUDIT_LOG_ENV: "prod"
+      AUDIT_LOG_ENV: "production"
       AUDIT_LOG_ES_URL: "https://platta-audit-elastic.hel.fi:443"
       EMAIL_HOST: "relay.hel.fi"
       EMAIL_PORT: "25"
