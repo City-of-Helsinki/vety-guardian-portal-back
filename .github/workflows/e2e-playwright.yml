@@ -117,7 +117,9 @@ jobs:
 
       - name: Install the backend
         working-directory: back
-        # pango and harfbuzz are needed by WeasyPrint to render the application PDF
+        # pango and harfbuzz are needed by WeasyPrint to render the application PDF.
+        # No --no-build: djangorestframework-camel-case has only a source distribution on PyPI.
+        # uv.lock pins its sha256 hash, so only the exact file that was locked can be built.
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0
@@ -128,8 +130,8 @@ jobs:
         working-directory: back
         # The tests expect the first allowed start date of supplementary early childhood education to be set
         run: |
-          uv run --locked --no-sync python manage.py migrate --noinput
-          uv run --locked --no-sync python manage.py set_portal_config taydentava_varhaiskasvatus_aloitus_min=2027-08-01
+          uv run --locked --no-sync --no-build python manage.py migrate --noinput
+          uv run --locked --no-sync --no-build python manage.py set_portal_config taydentava_varhaiskasvatus_aloitus_min=2027-08-01
 
       - name: Build the frontend
         working-directory: front
@@ -139,14 +141,15 @@ jobs:
 
       - name: Install Playwright
         working-directory: e2e
+        # Not npx: it can download packages. This runs only the version locked in package-lock.json.
         run: |
           npm ci --no-audit --no-fund --ignore-scripts
-          npx playwright install --with-deps chromium
+          ./node_modules/.bin/playwright install --with-deps chromium
 
       - name: Start the backend and the frontend
         run: |
           mkdir -p logs
-          (cd back && exec uv run --locked --no-sync python manage.py runserver --noreload 8001) > logs/back.log 2>&1 &
+          (cd back && exec uv run --locked --no-sync --no-build python manage.py runserver --noreload 8001) > logs/back.log 2>&1 &
           (cd front && exec npm run preview -- --port 5173 --strictPort) > logs/front.log 2>&1 &
           for url in http://localhost:8001/readiness http://localhost:5173/; do
             curl --silent --show-error --fail --output /dev/null --retry 30 --retry-delay 2 --retry-all-errors "$url"
@@ -157,7 +160,7 @@ jobs:
         id: playwright
         working-directory: e2e
         # Reporters (html, list, json) are set in playwright.config.js
-        run: npx playwright test
+        run: ./node_modules/.bin/playwright test
 
       - name: Show server logs
         if: ${{ failure() }}
